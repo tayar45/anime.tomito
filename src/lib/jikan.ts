@@ -33,10 +33,26 @@ export interface Anime {
   background?: string | null;
 }
 
-async function jikan<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}${path}`);
-  if (!res.ok) throw new Error(`Jikan ${res.status}: ${path}`);
-  return res.json();
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function jikan<T>(path: string, attempt = 0): Promise<T> {
+  try {
+    const res = await fetch(`${BASE}${path}`);
+    if (res.status === 429 || res.status === 503 || (res.status >= 500 && res.status < 600)) {
+      if (attempt < 4) {
+        await sleep(600 * Math.pow(2, attempt) + Math.random() * 300);
+        return jikan<T>(path, attempt + 1);
+      }
+    }
+    if (!res.ok) throw new Error(`Jikan ${res.status}: ${path}`);
+    return res.json();
+  } catch (e) {
+    if (attempt < 4) {
+      await sleep(600 * Math.pow(2, attempt) + Math.random() * 300);
+      return jikan<T>(path, attempt + 1);
+    }
+    throw e;
+  }
 }
 
 export const getTopAiring = () =>
