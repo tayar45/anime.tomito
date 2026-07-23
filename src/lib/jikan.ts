@@ -7,7 +7,7 @@ type CachedResponse = { expiresAt: number; value: unknown };
 const responseCache = new Map<string, CachedResponse>();
 const inflightRequests = new Map<string, Promise<unknown>>();
 
-let requestQueue = Promise.resolve();
+let requestQueue: Promise<unknown> = Promise.resolve();
 let nextRequestAt = 0;
 
 export interface AnimeImage {
