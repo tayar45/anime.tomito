@@ -2,9 +2,11 @@ import { queryOptions } from "@tanstack/react-query";
 import { getTopAiring, getTopRated, getMostPopular, getUpcoming } from "@/lib/jikan";
 
 const common = {
-  retry: 3,
-  retryDelay: (i: number) => 800 * Math.pow(2, i),
-  staleTime: 5 * 60_000,
+  retry: false,
+  staleTime: 30 * 60_000,
+  gcTime: 60 * 60_000,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
 };
 
 export const airingQO = queryOptions({ queryKey: ["airing"], queryFn: getTopAiring, ...common });

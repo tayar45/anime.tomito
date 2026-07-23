@@ -7,7 +7,11 @@ const animeQO = (id: number) =>
   queryOptions({
     queryKey: ["anime", id],
     queryFn: () => getAnimeFull(id),
-    staleTime: 10 * 60_000,
+    retry: false,
+    staleTime: 30 * 60_000,
+    gcTime: 60 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
 export const Route = createFileRoute("/anime/$id")({
