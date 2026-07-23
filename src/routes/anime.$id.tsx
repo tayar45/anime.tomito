@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { getAnimeFull } from "@/lib/jikan";
 import { SiteNav } from "@/components/SiteNav";
 
@@ -7,35 +7,31 @@ const animeQO = (id: number) =>
   queryOptions({
     queryKey: ["anime", id],
     queryFn: () => getAnimeFull(id),
-    staleTime: 10 * 60_000,
+    retry: false,
+    staleTime: 30 * 60_000,
+    gcTime: 60 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
 export const Route = createFileRoute("/anime/$id")({
-  loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(animeQO(Number(params.id))),
-  head: ({ loaderData }) => ({
+  head: () => ({
     meta: [
-      { title: `${loaderData?.title_english || loaderData?.title || "Anime"} — Otaku` },
+      { title: "Anime Details — Otaku" },
       {
         name: "description",
-        content: loaderData?.synopsis?.slice(0, 155) || "Anime details on Otaku.",
+        content: "View anime synopsis, stats, genres, studio details, and trailers in Otaku.",
       },
       {
         property: "og:title",
-        content: loaderData?.title_english || loaderData?.title || "Anime",
+        content: "Anime Details — Otaku",
       },
       {
         property: "og:description",
-        content: loaderData?.synopsis?.slice(0, 155) || "",
+        content: "Anime synopsis, stats, genres, and trailer details.",
       },
       { property: "og:type", content: "video.tv_show" },
       { name: "twitter:card", content: "summary_large_image" },
-      ...(loaderData?.images?.jpg?.large_image_url
-        ? [
-            { property: "og:image", content: loaderData.images.jpg.large_image_url },
-            { name: "twitter:image", content: loaderData.images.jpg.large_image_url },
-          ]
-        : []),
     ],
   }),
   component: Detail,
@@ -47,7 +43,36 @@ export const Route = createFileRoute("/anime/$id")({
 
 function Detail() {
   const { id } = Route.useParams();
-  const { data: a } = useSuspenseQuery(animeQO(Number(id)));
+  const { data: a, isLoading, error, refetch, isFetching } = useQuery(animeQO(Number(id)));
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <SiteNav />
+        <div className="h-[60vh] min-h-[420px] bg-muted animate-pulse" />
+      </div>
+    );
+  }
+
+  if (error || !a) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <SiteNav />
+        <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+          <div className="max-w-md text-muted-foreground">
+            Jikan is temporarily unavailable for this anime. Try again in a moment.
+          </div>
+          <button
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="inline-flex items-center gap-2 rounded border border-primary/50 bg-primary/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary transition hover:bg-primary/20 disabled:opacity-50"
+          >
+            {isFetching ? "Retrying…" : "↻ Try again"}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">

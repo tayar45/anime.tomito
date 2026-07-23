@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnimeIdRouteImport } from './routes/anime.$id'
+import { Route as ApiPublicJikanRouteImport } from './routes/api/public/jikan'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const AnimeIdRoute = AnimeIdRouteImport.update({
   path: '/anime/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJikanRoute = ApiPublicJikanRouteImport.update({
+  id: '/api/public/jikan',
+  path: '/api/public/jikan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/api/public/jikan': typeof ApiPublicJikanRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/api/public/jikan': typeof ApiPublicJikanRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/api/public/jikan': typeof ApiPublicJikanRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/anime/$id'
+  fullPaths: '/' | '/anime/$id' | '/api/public/jikan'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/anime/$id'
-  id: '__root__' | '/' | '/anime/$id'
+  to: '/' | '/anime/$id' | '/api/public/jikan'
+  id: '__root__' | '/' | '/anime/$id' | '/api/public/jikan'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnimeIdRoute: typeof AnimeIdRoute
+  ApiPublicJikanRoute: typeof ApiPublicJikanRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnimeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jikan': {
+      id: '/api/public/jikan'
+      path: '/api/public/jikan'
+      fullPath: '/api/public/jikan'
+      preLoaderRoute: typeof ApiPublicJikanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnimeIdRoute: AnimeIdRoute,
+  ApiPublicJikanRoute: ApiPublicJikanRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

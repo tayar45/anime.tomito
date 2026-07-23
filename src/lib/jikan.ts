@@ -1,5 +1,3 @@
-const BASE = "https://api.jikan.moe/v4";
-
 export interface AnimeImage {
   jpg: { image_url: string; large_image_url: string; small_image_url?: string };
   webp?: { image_url: string; large_image_url: string };
@@ -33,39 +31,30 @@ export interface Anime {
   background?: string | null;
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+async function jikan<T>(resource: string, id?: number): Promise<T> {
+  const params = new URLSearchParams({ resource });
+  if (id) params.set("id", String(id));
 
-async function jikan<T>(path: string, attempt = 0): Promise<T> {
-  try {
-    const res = await fetch(`${BASE}${path}`);
-    if (res.status === 429 || res.status === 503 || (res.status >= 500 && res.status < 600)) {
-      if (attempt < 4) {
-        await sleep(600 * Math.pow(2, attempt) + Math.random() * 300);
-        return jikan<T>(path, attempt + 1);
-      }
-    }
-    if (!res.ok) throw new Error(`Jikan ${res.status}: ${path}`);
-    return res.json();
-  } catch (e) {
-    if (attempt < 4) {
-      await sleep(600 * Math.pow(2, attempt) + Math.random() * 300);
-      return jikan<T>(path, attempt + 1);
-    }
-    throw e;
-  }
+  const res = await fetch(`/api/public/jikan?${params.toString()}`, {
+    headers: { Accept: "application/json" },
+  });
+  const body = await res.json();
+
+  if (!res.ok) throw new Error(body?.error || `Jikan proxy ${res.status}`);
+  return body;
 }
 
 export const getTopAiring = () =>
-  jikan<{ data: Anime[] }>("/top/anime?filter=airing&sfw=true&limit=8").then((r) => r.data);
+  jikan<{ data: Anime[] }>("airing").then((r) => r.data);
 
 export const getTopRated = () =>
-  jikan<{ data: Anime[] }>("/top/anime?limit=20&sfw=true").then((r) => r.data);
+  jikan<{ data: Anime[] }>("top").then((r) => r.data);
 
 export const getMostPopular = () =>
-  jikan<{ data: Anime[] }>("/top/anime?filter=bypopularity&limit=20&sfw=true").then((r) => r.data);
+  jikan<{ data: Anime[] }>("popular").then((r) => r.data);
 
 export const getUpcoming = () =>
-  jikan<{ data: Anime[] }>("/top/anime?filter=upcoming&limit=20&sfw=true").then((r) => r.data);
+  jikan<{ data: Anime[] }>("upcoming").then((r) => r.data);
 
 export const getAnimeFull = (id: number) =>
-  jikan<{ data: Anime }>(`/anime/${id}/full`).then((r) => r.data);
+  jikan<{ data: Anime }>("anime", id).then((r) => r.data);
