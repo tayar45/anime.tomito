@@ -1,15 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import { getTopAiring, getTopRated, getMostPopular, getUpcoming } from "@/lib/jikan";
+import { useQuery } from "@tanstack/react-query";
 import { Hero } from "@/components/Hero";
 import { AnimeRail } from "@/components/AnimeRail";
 import { SiteNav } from "@/components/SiteNav";
-
-const withRetry = { retry: 3, retryDelay: (i: number) => 800 * Math.pow(2, i), staleTime: 5 * 60_000 };
-const airingQO = queryOptions({ queryKey: ["airing"], queryFn: getTopAiring, ...withRetry });
-const topQO = queryOptions({ queryKey: ["top"], queryFn: getTopRated, ...withRetry });
-const popularQO = queryOptions({ queryKey: ["popular"], queryFn: getMostPopular, ...withRetry });
-const upcomingQO = queryOptions({ queryKey: ["upcoming"], queryFn: getUpcoming, ...withRetry });
+import { airingQO, topQO, popularQO, upcomingQO } from "@/lib/anime-queries";
 
 export const Route = createFileRoute("/")({
   head: () => ({
