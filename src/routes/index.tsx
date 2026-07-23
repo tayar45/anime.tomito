@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { Suspense } from "react";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { getTopAiring, getTopRated, getMostPopular, getUpcoming } from "@/lib/jikan";
 import { Hero } from "@/components/Hero";
 import { AnimeRail } from "@/components/AnimeRail";
