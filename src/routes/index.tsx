@@ -67,10 +67,10 @@ function Rail({ title, qo }: { title: string; qo: typeof airingQO }) {
   return <AnimeRail title={title} items={data} />;
 }
 
-function RailSkeleton() {
+function RailSkeleton({ title }: { title?: string }) {
   return (
     <div className="mt-10 px-6 md:px-10">
-      <div className="h-6 w-40 bg-muted rounded animate-pulse mb-4" />
+      <div className="mb-4 text-xl md:text-2xl font-semibold uppercase tracking-widest text-muted-foreground/60">{title || ""}</div>
       <div className="flex gap-4">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="w-40 md:w-48 aspect-[2/3] bg-muted rounded animate-pulse" />
