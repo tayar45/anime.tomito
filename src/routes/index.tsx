@@ -6,10 +6,11 @@ import { Hero } from "@/components/Hero";
 import { AnimeRail } from "@/components/AnimeRail";
 import { SiteNav } from "@/components/SiteNav";
 
-const airingQO = queryOptions({ queryKey: ["airing"], queryFn: getTopAiring, staleTime: 5 * 60_000 });
-const topQO = queryOptions({ queryKey: ["top"], queryFn: getTopRated, staleTime: 5 * 60_000 });
-const popularQO = queryOptions({ queryKey: ["popular"], queryFn: getMostPopular, staleTime: 5 * 60_000 });
-const upcomingQO = queryOptions({ queryKey: ["upcoming"], queryFn: getUpcoming, staleTime: 5 * 60_000 });
+const withRetry = { retry: 3, retryDelay: (i: number) => 800 * Math.pow(2, i), staleTime: 5 * 60_000 };
+const airingQO = queryOptions({ queryKey: ["airing"], queryFn: getTopAiring, ...withRetry });
+const topQO = queryOptions({ queryKey: ["top"], queryFn: getTopRated, ...withRetry });
+const popularQO = queryOptions({ queryKey: ["popular"], queryFn: getMostPopular, ...withRetry });
+const upcomingQO = queryOptions({ queryKey: ["upcoming"], queryFn: getUpcoming, ...withRetry });
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -22,12 +23,6 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => {
-    context.queryClient.ensureQueryData(airingQO);
-    context.queryClient.ensureQueryData(topQO);
-    context.queryClient.ensureQueryData(popularQO);
-    context.queryClient.ensureQueryData(upcomingQO);
-  },
   component: Home,
   errorComponent: ({ error }) => (
     <div className="p-10 text-destructive">Failed to load: {error.message}</div>
