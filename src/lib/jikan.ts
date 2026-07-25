@@ -31,9 +31,11 @@ export interface Anime {
   background?: string | null;
 }
 
-async function jikan<T>(resource: string, id?: number): Promise<T> {
+async function jikan<T>(resource: string, extra?: Record<string, string | number>): Promise<T> {
   const params = new URLSearchParams({ resource });
-  if (id) params.set("id", String(id));
+  if (extra) {
+    for (const [k, v] of Object.entries(extra)) params.set(k, String(v));
+  }
 
   const res = await fetch(`/api/public/jikan?${params.toString()}`, {
     headers: { Accept: "application/json" },
@@ -52,4 +54,7 @@ export const getSeasonNow = () => jikan<{ data: Anime[] }>("season").then((r) =>
 export const getTopFavorites = () => jikan<{ data: Anime[] }>("favorites").then((r) => r.data);
 export const getTopMovies = () => jikan<{ data: Anime[] }>("movies").then((r) => r.data);
 
-export const getAnimeFull = (id: number) => jikan<{ data: Anime }>("anime", id).then((r) => r.data);
+export const getAnimeFull = (id: number) => jikan<{ data: Anime }>("anime", { id }).then((r) => r.data);
+
+export const searchAnime = (q: string) =>
+  jikan<{ data: Anime[] }>("search", { q }).then((r) => r.data);

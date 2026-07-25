@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Hero } from "@/components/Hero";
 import { AnimeRail } from "@/components/AnimeRail";
 import { SiteNav } from "@/components/SiteNav";
+import { BottomNav } from "@/components/BottomNav";
+import { useI18n } from "@/lib/i18n";
 import { airingQO, topQO, popularQO, upcomingQO, seasonQO, favoritesQO, moviesQO } from "@/lib/anime-queries";
 
 export const Route = createFileRoute("/")({
@@ -23,22 +25,24 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const { t } = useI18n();
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <SiteNav />
+    <div className="min-h-screen bg-background text-foreground pb-20 md:pb-0">
+      <SiteNav transparent />
       <HeroSection />
       <div className="relative z-10 -mt-20">
-        <Rail title="Trending Now" qo={airingQO} />
-        <Rail title="This Season" qo={seasonQO} />
-        <Rail title="Most Popular" qo={popularQO} />
-        <Rail title="Top Rated" qo={topQO} />
-        <Rail title="Fan Favorites" qo={favoritesQO} />
-        <Rail title="Top Movies" qo={moviesQO} />
-        <Rail title="Upcoming" qo={upcomingQO} />
+        <Rail titleKey="rail.trending" qo={airingQO} />
+        <Rail titleKey="rail.season" qo={seasonQO} />
+        <Rail titleKey="rail.popular" qo={popularQO} />
+        <Rail titleKey="rail.top" qo={topQO} />
+        <Rail titleKey="rail.favorites" qo={favoritesQO} />
+        <Rail titleKey="rail.movies" qo={moviesQO} />
+        <Rail titleKey="rail.upcoming" qo={upcomingQO} />
       </div>
       <footer className="mt-20 border-t border-border px-6 md:px-10 py-8 text-xs text-muted-foreground">
-        Powered by Jikan · Data from MyAnimeList. Unofficial fan project.
+        {t("footer.credit")}
       </footer>
+      <BottomNav />
     </div>
   );
 }
@@ -82,7 +86,9 @@ function HeroSection() {
   return <Hero items={data} />;
 }
 
-function Rail({ title, qo }: { title: string; qo: typeof airingQO }) {
+function Rail({ titleKey, qo }: { titleKey: string; qo: typeof airingQO }) {
+  const { t } = useI18n();
+  const title = t(titleKey);
   const { data, isLoading, error, refetch, isFetching } = useQuery(qo);
   if (isLoading) return <RailSkeleton title={title} />;
   if (error || !data) {
