@@ -8,10 +8,14 @@ const RESOURCE_PATHS = {
   airing: "/top/anime?filter=airing&sfw=true&limit=8",
   top: "/top/anime?limit=20&sfw=true",
   popular: "/top/anime?filter=bypopularity&limit=20&sfw=true",
-  upcoming: "/top/anime?filter=upcoming&limit=20&sfw=true",
+  upcoming: "/seasons/upcoming?limit=20&sfw=true",
+  season: "/seasons/now?limit=20&sfw=true",
+  favorites: "/top/anime?filter=favorite&limit=20&sfw=true",
+  movies: "/top/anime?type=movie&limit=20&sfw=true",
 } as const;
 
 type Resource = keyof typeof RESOURCE_PATHS;
+
 type CacheEntry = { expiresAt: number; payload: unknown };
 
 const cache = new Map<string, CacheEntry>();
