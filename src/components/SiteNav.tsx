@@ -33,7 +33,7 @@ export function SiteNav({ transparent = false }: { transparent?: boolean }) {
     >
       <div className="flex items-center relative">
         <Link to="/" className="text-xl md:text-2xl font-black tracking-widest text-foreground shrink-0">
-          <img src="/public/logo.png" alt="anime.tomito" width="150px" />
+          <img src="/logo.png" alt="anime.tomito" width="150px" />
         </Link>
 
         <nav className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-background/40 px-2 py-1 backdrop-blur">
