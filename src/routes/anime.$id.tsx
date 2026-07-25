@@ -61,7 +61,7 @@ function Detail() {
         <SiteNav />
         <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
           <div className="max-w-md text-muted-foreground">
-            Jikan is temporarily unavailable for this anime. Try again in a moment.
+            AniList is temporarily unavailable for this anime. Try again in a moment.
           </div>
           <button
             onClick={() => refetch()}
@@ -81,7 +81,7 @@ function Detail() {
 
       <div className="relative h-[60vh] min-h-[420px] w-full overflow-hidden">
         <img
-          src={a.images.jpg.large_image_url}
+          src={a.background || a.images.jpg.large_image_url}
           alt=""
           className="h-full w-full object-cover object-top blur-sm scale-105 opacity-40"
         />
@@ -105,9 +105,6 @@ function Detail() {
           </div>
 
           <div>
-            <Link to="/" className="text-xs uppercase tracking-widest text-muted-foreground hover:text-primary">
-              ← Back
-            </Link>
             <h1 className="mt-2 text-4xl md:text-5xl font-bold leading-tight">
               {a.title_english || a.title}
             </h1>
@@ -122,6 +119,20 @@ function Detail() {
                 </span>
               ))}
             </div>
+
+            {a.type === "TV" ? (
+              <div className="mt-5 flex gap-3">
+                <Link
+                  to="/watch/$id"
+                  params={{ id: String(a.mal_id) }}
+                  search={{ ep: 1, lang: "sub" }}
+                  className="inline-flex items-center gap-2 rounded bg-primary px-6 py-3 text-sm font-bold uppercase tracking-wider text-primary-foreground transition hover:brightness-110"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  Watch Episodes
+                </Link>
+              </div>
+            ) : null}
 
             <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
               <Meta label="Type" value={a.type} />

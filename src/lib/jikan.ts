@@ -5,6 +5,7 @@ export interface AnimeImage {
 
 export interface Anime {
   mal_id: number;
+  idMal?: number | null;
   title: string;
   title_english?: string | null;
   images: AnimeImage;
@@ -29,32 +30,30 @@ export interface Anime {
   studios?: { mal_id: number; name: string }[];
   trailer?: { youtube_id?: string | null; embed_url?: string | null; url?: string | null };
   background?: string | null;
+  nextAiringEpisode?: number | null;
 }
 
-async function jikan<T>(resource: string, extra?: Record<string, string | number>): Promise<T> {
-  const params = new URLSearchParams({ resource });
-  if (extra) {
-    for (const [k, v] of Object.entries(extra)) params.set(k, String(v));
-  }
-
-  const res = await fetch(`/api/public/jikan?${params.toString()}`, {
-    headers: { Accept: "application/json" },
-  });
-  const body = await res.json();
-
-  if (!res.ok) throw new Error(body?.error || `Jikan proxy ${res.status}`);
-  return body;
+export interface PaginationMeta {
+  last_visible_page: number;
+  has_next_page: boolean;
+  current_page: number;
+  items: { count: number; total: number; per_page: number };
 }
 
-export const getTopAiring = () => jikan<{ data: Anime[] }>("airing").then((r) => r.data);
-export const getTopRated = () => jikan<{ data: Anime[] }>("top").then((r) => r.data);
-export const getMostPopular = () => jikan<{ data: Anime[] }>("popular").then((r) => r.data);
-export const getUpcoming = () => jikan<{ data: Anime[] }>("upcoming").then((r) => r.data);
-export const getSeasonNow = () => jikan<{ data: Anime[] }>("season").then((r) => r.data);
-export const getTopFavorites = () => jikan<{ data: Anime[] }>("favorites").then((r) => r.data);
-export const getTopMovies = () => jikan<{ data: Anime[] }>("movies").then((r) => r.data);
+export interface AnimeListResponse {
+  data: Anime[];
+  pagination?: PaginationMeta;
+}
 
-export const getAnimeFull = (id: number) => jikan<{ data: Anime }>("anime", { id }).then((r) => r.data);
-
-export const searchAnime = (q: string) =>
-  jikan<{ data: Anime[] }>("search", { q }).then((r) => r.data);
+export {
+  getTopAiring,
+  getTopRated,
+  getMostPopular,
+  getUpcoming,
+  getSeasonNow,
+  getTopFavorites,
+  getTopMovies,
+  getAnimeFull,
+  searchAnime,
+  searchAnimeFiltered,
+} from "@/lib/anilist";

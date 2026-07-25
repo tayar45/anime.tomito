@@ -9,25 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SearchRouteImport } from './routes/search'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as BrowseCategoryRouteImport } from './routes/browse.$category'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as AnimeIdRouteImport } from './routes/anime.$id'
-import { Route as ApiPublicJikanRouteImport } from './routes/api/public/jikan'
+import { Route as BrowseCategoryRouteImport } from './routes/browse.$category'
+import { Route as WatchIdRouteImport } from './routes/watch.$id'
 
-const SearchRoute = SearchRouteImport.update({
-  id: '/search',
-  path: '/search',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BrowseCategoryRoute = BrowseCategoryRouteImport.update({
-  id: '/browse/$category',
-  path: '/browse/$category',
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnimeIdRoute = AnimeIdRouteImport.update({
@@ -35,9 +30,14 @@ const AnimeIdRoute = AnimeIdRouteImport.update({
   path: '/anime/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicJikanRoute = ApiPublicJikanRouteImport.update({
-  id: '/api/public/jikan',
-  path: '/api/public/jikan',
+const BrowseCategoryRoute = BrowseCategoryRouteImport.update({
+  id: '/browse/$category',
+  path: '/browse/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WatchIdRoute = WatchIdRouteImport.update({
+  id: '/watch/$id',
+  path: '/watch/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -46,14 +46,14 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/anime/$id': typeof AnimeIdRoute
   '/browse/$category': typeof BrowseCategoryRoute
-  '/api/public/jikan': typeof ApiPublicJikanRoute
+  '/watch/$id': typeof WatchIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/search': typeof SearchRoute
   '/anime/$id': typeof AnimeIdRoute
   '/browse/$category': typeof BrowseCategoryRoute
-  '/api/public/jikan': typeof ApiPublicJikanRoute
+  '/watch/$id': typeof WatchIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,25 +61,20 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/anime/$id': typeof AnimeIdRoute
   '/browse/$category': typeof BrowseCategoryRoute
-  '/api/public/jikan': typeof ApiPublicJikanRoute
+  '/watch/$id': typeof WatchIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/search'
-    | '/anime/$id'
-    | '/browse/$category'
-    | '/api/public/jikan'
+  fullPaths: '/' | '/search' | '/anime/$id' | '/browse/$category' | '/watch/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/search' | '/anime/$id' | '/browse/$category' | '/api/public/jikan'
+  to: '/' | '/search' | '/anime/$id' | '/browse/$category' | '/watch/$id'
   id:
     | '__root__'
     | '/'
     | '/search'
     | '/anime/$id'
     | '/browse/$category'
-    | '/api/public/jikan'
+    | '/watch/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -87,18 +82,11 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   AnimeIdRoute: typeof AnimeIdRoute
   BrowseCategoryRoute: typeof BrowseCategoryRoute
-  ApiPublicJikanRoute: typeof ApiPublicJikanRoute
+  WatchIdRoute: typeof WatchIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/search': {
-      id: '/search'
-      path: '/search'
-      fullPath: '/search'
-      preLoaderRoute: typeof SearchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -106,11 +94,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/browse/$category': {
-      id: '/browse/$category'
-      path: '/browse/$category'
-      fullPath: '/browse/$category'
-      preLoaderRoute: typeof BrowseCategoryRouteImport
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/anime/$id': {
@@ -120,11 +108,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnimeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/jikan': {
-      id: '/api/public/jikan'
-      path: '/api/public/jikan'
-      fullPath: '/api/public/jikan'
-      preLoaderRoute: typeof ApiPublicJikanRouteImport
+    '/browse/$category': {
+      id: '/browse/$category'
+      path: '/browse/$category'
+      fullPath: '/browse/$category'
+      preLoaderRoute: typeof BrowseCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/watch/$id': {
+      id: '/watch/$id'
+      path: '/watch/$id'
+      fullPath: '/watch/$id'
+      preLoaderRoute: typeof WatchIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -135,8 +130,18 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   AnimeIdRoute: AnimeIdRoute,
   BrowseCategoryRoute: BrowseCategoryRoute,
-  ApiPublicJikanRoute: ApiPublicJikanRoute,
+  WatchIdRoute: WatchIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

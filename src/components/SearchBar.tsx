@@ -12,7 +12,7 @@ export function SearchBar({ className = "" }: { className?: string }) {
     e.preventDefault();
     const query = q.trim();
     if (!query) return;
-    navigate({ to: "/search", search: { q: query } });
+    navigate({ to: "/search", search: { q: query, page: 1, type: "", status: "" } });
   };
 
   return (

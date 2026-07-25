@@ -1,8 +1,10 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { z } from "zod";
 import { SiteNav } from "@/components/SiteNav";
 import { BottomNav } from "@/components/BottomNav";
 import { AnimeGrid } from "@/components/AnimeGrid";
+import { PaginationNav } from "@/components/PaginationNav";
 import { useI18n } from "@/lib/i18n";
 import { airingQO, topQO, popularQO, upcomingQO, seasonQO, favoritesQO, moviesQO } from "@/lib/anime-queries";
 
@@ -18,7 +20,10 @@ const CATEGORIES = {
 
 type Cat = keyof typeof CATEGORIES;
 
+const browseSearchSchema = z.object({ page: z.coerce.number().int().min(1).optional().default(1) });
+
 export const Route = createFileRoute("/browse/$category")({
+  validateSearch: (s) => browseSearchSchema.parse(s),
   beforeLoad: ({ params }) => {
     if (!(params.category in CATEGORIES)) throw notFound();
   },
@@ -41,9 +46,12 @@ export const Route = createFileRoute("/browse/$category")({
 
 function BrowsePage() {
   const { category } = Route.useParams();
+  const { page } = Route.useSearch();
   const { t } = useI18n();
   const cfg = CATEGORIES[category as Cat];
-  const { data, isLoading, error, refetch, isFetching } = useQuery(cfg.qo);
+  const { data, isLoading, error, refetch, isFetching } = useQuery(cfg.qo(page));
+
+  const totalPages = data?.pagination?.last_visible_page ?? 1;
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-20 md:pb-8">
@@ -74,7 +82,14 @@ function BrowsePage() {
           </div>
         )}
 
-        {data && <AnimeGrid items={data} />}
+        {data && <AnimeGrid items={data.data} />}
+
+        {data && (
+          <PaginationNav
+            page={page}
+            totalPages={totalPages}
+          />
+        )}
       </main>
       <BottomNav />
     </div>

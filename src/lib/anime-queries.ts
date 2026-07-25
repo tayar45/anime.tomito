@@ -9,10 +9,10 @@ const common = {
   refetchOnReconnect: false,
 };
 
-export const airingQO = queryOptions({ queryKey: ["airing"], queryFn: getTopAiring, ...common });
-export const topQO = queryOptions({ queryKey: ["top"], queryFn: getTopRated, ...common });
-export const popularQO = queryOptions({ queryKey: ["popular"], queryFn: getMostPopular, ...common });
-export const upcomingQO = queryOptions({ queryKey: ["upcoming"], queryFn: getUpcoming, ...common });
-export const seasonQO = queryOptions({ queryKey: ["season"], queryFn: getSeasonNow, ...common });
-export const favoritesQO = queryOptions({ queryKey: ["favorites"], queryFn: getTopFavorites, ...common });
-export const moviesQO = queryOptions({ queryKey: ["movies"], queryFn: getTopMovies, ...common });
+export const airingQO = (page = 1) => queryOptions({ queryKey: ["airing", page], queryFn: () => getTopAiring(page), ...common });
+export const topQO = (page = 1) => queryOptions({ queryKey: ["top", page], queryFn: () => getTopRated(page), ...common });
+export const popularQO = (page = 1) => queryOptions({ queryKey: ["popular", page], queryFn: () => getMostPopular(page), ...common });
+export const upcomingQO = (page = 1) => queryOptions({ queryKey: ["upcoming", page], queryFn: () => getUpcoming(page), ...common });
+export const seasonQO = (page = 1) => queryOptions({ queryKey: ["season", page], queryFn: () => getSeasonNow(page), ...common });
+export const favoritesQO = (page = 1) => queryOptions({ queryKey: ["favorites", page], queryFn: () => getTopFavorites(page), ...common });
+export const moviesQO = (page = 1) => queryOptions({ queryKey: ["movies", page], queryFn: () => getTopMovies(page), ...common });

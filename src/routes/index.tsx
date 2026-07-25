@@ -30,14 +30,14 @@ function Home() {
     <div className="min-h-screen bg-background text-foreground pb-20 md:pb-0">
       <SiteNav transparent />
       <HeroSection />
-      <div className="relative z-10 -mt-20">
-        <Rail titleKey="rail.trending" qo={airingQO} />
-        <Rail titleKey="rail.season" qo={seasonQO} />
-        <Rail titleKey="rail.popular" qo={popularQO} />
-        <Rail titleKey="rail.top" qo={topQO} />
-        <Rail titleKey="rail.favorites" qo={favoritesQO} />
-        <Rail titleKey="rail.movies" qo={moviesQO} />
-        <Rail titleKey="rail.upcoming" qo={upcomingQO} />
+      <div className="relative z-10 mt-6 lg:-mt-20">
+        <Rail titleKey="rail.trending" qo={airingQO()} />
+        <Rail titleKey="rail.season" qo={seasonQO()} />
+        <Rail titleKey="rail.popular" qo={popularQO()} />
+        <Rail titleKey="rail.top" qo={topQO()} />
+        <Rail titleKey="rail.favorites" qo={favoritesQO()} />
+        <Rail titleKey="rail.movies" qo={moviesQO()} />
+        <Rail titleKey="rail.upcoming" qo={upcomingQO()} />
       </div>
       <footer className="mt-20 border-t border-border px-6 md:px-10 py-8 text-xs text-muted-foreground">
         {t("footer.credit")}
@@ -74,7 +74,7 @@ function RetryButton({ onClick, loading }: { onClick: () => void; loading?: bool
 }
 
 function HeroSection() {
-  const { data, isLoading, error, refetch, isFetching } = useQuery(airingQO);
+  const { data, isLoading, error, refetch, isFetching } = useQuery(airingQO());
   if (isLoading) return <div className="h-[75vh] bg-muted animate-pulse" />;
   if (error || !data)
     return (
@@ -83,10 +83,10 @@ function HeroSection() {
         <RetryButton onClick={() => refetch()} loading={isFetching} />
       </div>
     );
-  return <Hero items={data} />;
+  return <Hero items={data.data} />;
 }
 
-function Rail({ titleKey, qo }: { titleKey: string; qo: typeof airingQO }) {
+function Rail({ titleKey, qo }: { titleKey: string; qo: ReturnType<typeof airingQO> }) {
   const { t } = useI18n();
   const title = t(titleKey);
   const { data, isLoading, error, refetch, isFetching } = useQuery(qo);
@@ -105,7 +105,7 @@ function Rail({ titleKey, qo }: { titleKey: string; qo: typeof airingQO }) {
       </section>
     );
   }
-  return <AnimeRail title={title} items={data} />;
+  return <AnimeRail title={title} items={data.data} />;
 }
 
 function RailSkeleton({ title }: { title?: string }) {

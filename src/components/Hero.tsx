@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import type { Anime } from "@/lib/jikan";
 
 export function Hero({ items }: { items: Anime[] }) {
@@ -24,9 +23,9 @@ export function Hero({ items }: { items: Anime[] }) {
       {items.map((it, i) => (
         <img
           key={it.mal_id}
-          src={it.images.jpg.large_image_url}
+          src={it.background || it.images.jpg.large_image_url}
           alt=""
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ${
             i === idx ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -56,15 +55,6 @@ export function Hero({ items }: { items: Anime[] }) {
             {a.status ? <span>{a.status}</span> : null}
           </div>
           <p className="mt-4 line-clamp-3 max-w-xl text-foreground/80">{a.synopsis}</p>
-          <div className="mt-6 flex gap-3">
-            <Link
-              to="/anime/$id"
-              params={{ id: String(a.mal_id) }}
-              className="rounded bg-primary px-6 py-3 text-sm font-bold uppercase tracking-wider text-primary-foreground transition hover:brightness-110"
-            >
-              View details
-            </Link>
-          </div>
         </div>
       </div>
 
