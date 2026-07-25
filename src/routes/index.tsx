@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Hero } from "@/components/Hero";
 import { AnimeRail } from "@/components/AnimeRail";
 import { SiteNav } from "@/components/SiteNav";
-import { airingQO, topQO, popularQO, upcomingQO } from "@/lib/anime-queries";
+import { airingQO, topQO, popularQO, upcomingQO, seasonQO, favoritesQO, moviesQO } from "@/lib/anime-queries";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,8 +29,11 @@ function Home() {
       <HeroSection />
       <div className="relative z-10 -mt-20">
         <Rail title="Trending Now" qo={airingQO} />
+        <Rail title="This Season" qo={seasonQO} />
         <Rail title="Most Popular" qo={popularQO} />
         <Rail title="Top Rated" qo={topQO} />
+        <Rail title="Fan Favorites" qo={favoritesQO} />
+        <Rail title="Top Movies" qo={moviesQO} />
         <Rail title="Upcoming" qo={upcomingQO} />
       </div>
       <footer className="mt-20 border-t border-border px-6 md:px-10 py-8 text-xs text-muted-foreground">

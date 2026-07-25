@@ -44,17 +44,12 @@ async function jikan<T>(resource: string, id?: number): Promise<T> {
   return body;
 }
 
-export const getTopAiring = () =>
-  jikan<{ data: Anime[] }>("airing").then((r) => r.data);
+export const getTopAiring = () => jikan<{ data: Anime[] }>("airing").then((r) => r.data);
+export const getTopRated = () => jikan<{ data: Anime[] }>("top").then((r) => r.data);
+export const getMostPopular = () => jikan<{ data: Anime[] }>("popular").then((r) => r.data);
+export const getUpcoming = () => jikan<{ data: Anime[] }>("upcoming").then((r) => r.data);
+export const getSeasonNow = () => jikan<{ data: Anime[] }>("season").then((r) => r.data);
+export const getTopFavorites = () => jikan<{ data: Anime[] }>("favorites").then((r) => r.data);
+export const getTopMovies = () => jikan<{ data: Anime[] }>("movies").then((r) => r.data);
 
-export const getTopRated = () =>
-  jikan<{ data: Anime[] }>("top").then((r) => r.data);
-
-export const getMostPopular = () =>
-  jikan<{ data: Anime[] }>("popular").then((r) => r.data);
-
-export const getUpcoming = () =>
-  jikan<{ data: Anime[] }>("upcoming").then((r) => r.data);
-
-export const getAnimeFull = (id: number) =>
-  jikan<{ data: Anime }>("anime", id).then((r) => r.data);
+export const getAnimeFull = (id: number) => jikan<{ data: Anime }>("anime", id).then((r) => r.data);
