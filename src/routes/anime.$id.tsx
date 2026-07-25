@@ -165,6 +165,7 @@ function Detail() {
           </div>
         </div>
       </div>
+      <BottomNav />
     </div>
   );
 }
