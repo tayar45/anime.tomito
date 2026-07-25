@@ -90,9 +90,11 @@ async function getList(resource: Resource) {
   try {
     return await fetchJikan(RESOURCE_PATHS[resource]);
   } catch {
-    return { data: fallbackLists[resource], fallback: true };
+    const fb = (fallbackLists as Record<string, typeof fallbackLists.airing>)[resource] ?? fallbackLists.top;
+    return { data: fb, fallback: true };
   }
 }
+
 
 async function getAnime(id: number) {
   try {
@@ -119,11 +121,12 @@ export const Route = createFileRoute("/api/public/jikan")({
           return json(payload, "error" in payload ? { status: 503 } : undefined);
         }
 
-        if (resource === "airing" || resource === "top" || resource === "popular" || resource === "upcoming") {
-          return json(await getList(resource));
+        if (resource && resource in RESOURCE_PATHS) {
+          return json(await getList(resource as Resource));
         }
 
         return json({ error: "Unknown Jikan resource." }, { status: 400 });
+
       },
     },
   },
