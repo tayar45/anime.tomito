@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getTopAiring, getTopRated, getMostPopular, getUpcoming } from "@/lib/jikan";
+import { getTopAiring, getTopRated, getMostPopular, getUpcoming, getSeasonNow, getTopFavorites, getTopMovies } from "@/lib/jikan";
 
 const common = {
   retry: false,
@@ -13,3 +13,6 @@ export const airingQO = queryOptions({ queryKey: ["airing"], queryFn: getTopAiri
 export const topQO = queryOptions({ queryKey: ["top"], queryFn: getTopRated, ...common });
 export const popularQO = queryOptions({ queryKey: ["popular"], queryFn: getMostPopular, ...common });
 export const upcomingQO = queryOptions({ queryKey: ["upcoming"], queryFn: getUpcoming, ...common });
+export const seasonQO = queryOptions({ queryKey: ["season"], queryFn: getSeasonNow, ...common });
+export const favoritesQO = queryOptions({ queryKey: ["favorites"], queryFn: getTopFavorites, ...common });
+export const moviesQO = queryOptions({ queryKey: ["movies"], queryFn: getTopMovies, ...common });
