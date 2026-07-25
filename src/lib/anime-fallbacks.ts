@@ -2,32 +2,8 @@ import type { Anime } from "@/lib/jikan";
 
 type ListName = "airing" | "top" | "popular" | "upcoming";
 
-const poster = (title: string, accent: string) => {
-  const safeTitle = title.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1350" viewBox="0 0 900 1350">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#09090b"/>
-        <stop offset="0.52" stop-color="#18181b"/>
-        <stop offset="1" stop-color="${accent}"/>
-      </linearGradient>
-      <radialGradient id="flare" cx="28%" cy="22%" r="70%">
-        <stop offset="0" stop-color="${accent}" stop-opacity="0.68"/>
-        <stop offset="1" stop-color="#09090b" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <rect width="900" height="1350" fill="url(#bg)"/>
-    <rect width="900" height="1350" fill="url(#flare)"/>
-    <path d="M0 1040 C160 920 310 1030 465 930 C620 830 730 840 900 720 L900 1350 L0 1350 Z" fill="#000" opacity="0.42"/>
-    <circle cx="690" cy="255" r="156" fill="none" stroke="#fff" stroke-opacity="0.14" stroke-width="18"/>
-    <text x="70" y="1040" fill="#fafafa" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="800" letter-spacing="0">
-      ${safeTitle.split(" ").slice(0, 3).map((word, index) => `<tspan x="70" dy="${index === 0 ? 0 : 82}">${word}</tspan>`).join("")}
-    </text>
-    <text x="70" y="1230" fill="#fafafa" fill-opacity="0.66" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" letter-spacing="5">OFFLINE CACHE</text>
-  </svg>`;
+const poster = (imageUrl: string) => imageUrl;
 
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-};
 
 const anime = (
   mal_id: number,
