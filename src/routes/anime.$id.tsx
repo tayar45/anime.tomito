@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { getAnimeFull } from "@/lib/jikan";
 import { SiteNav } from "@/components/SiteNav";
+import { BottomNav } from "@/components/BottomNav";
 
 const animeQO = (id: number) =>
   queryOptions({
