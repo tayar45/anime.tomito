@@ -1,6 +1,6 @@
 import type { Anime } from "@/lib/jikan";
 
-type ListName = "airing" | "top" | "popular" | "upcoming";
+type ListName = "airing" | "top" | "popular" | "upcoming" | "season" | "favorites" | "movies";
 
 const anime = (
   mal_id: number,
@@ -67,6 +67,9 @@ export const fallbackLists: Record<ListName, Anime[]> = {
   popular: [pool[3], pool[6], pool[7], pool[11], pool[2], pool[8], pool[9], pool[10], pool[1], pool[4]],
   top: [pool[0], pool[4], pool[5], pool[3], pool[2], pool[6], pool[7], pool[10], pool[8], pool[12]],
   upcoming: [pool[1], pool[2], pool[0], pool[11], pool[8], pool[9], pool[10], pool[3]],
+  season: [pool[0], pool[1], pool[2], pool[8], pool[9], pool[11], pool[12], pool[6]],
+  favorites: [pool[4], pool[5], pool[0], pool[3], pool[6], pool[2], pool[7], pool[11]],
+  movies: [pool[4], pool[5], pool[7], pool[11], pool[6], pool[10]],
 };
 
 export const fallbackById = new Map(pool.map((item) => [item.mal_id, item]));
