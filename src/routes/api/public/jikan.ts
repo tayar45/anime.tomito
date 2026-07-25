@@ -95,7 +95,6 @@ async function getList(resource: Resource) {
   }
 }
 
-
 async function getAnime(id: number) {
   try {
     return await fetchJikan(`/anime/${id}/full`);
@@ -103,6 +102,24 @@ async function getAnime(id: number) {
     const fallback = fallbackById.get(id);
     if (fallback) return { data: fallback, fallback: true };
     return { error: "Jikan is temporarily unavailable for this anime." };
+  }
+}
+
+async function searchAnime(q: string) {
+  const path = `/anime?q=${encodeURIComponent(q)}&sfw=true&limit=24&order_by=popularity`;
+  try {
+    return await fetchJikan(path);
+  } catch {
+    const needle = q.toLowerCase();
+    const pool = [...fallbackLists.top, ...fallbackLists.popular, ...fallbackLists.season, ...fallbackLists.movies];
+    const seen = new Set<number>();
+    const data = pool.filter((a) => {
+      if (seen.has(a.mal_id)) return false;
+      seen.add(a.mal_id);
+      const hay = `${a.title} ${a.title_english ?? ""}`.toLowerCase();
+      return hay.includes(needle);
+    });
+    return { data, fallback: true };
   }
 }
 
@@ -121,12 +138,17 @@ export const Route = createFileRoute("/api/public/jikan")({
           return json(payload, "error" in payload ? { status: 503 } : undefined);
         }
 
+        if (resource === "search") {
+          const q = (url.searchParams.get("q") ?? "").trim();
+          if (!q) return json({ data: [] });
+          return json(await searchAnime(q));
+        }
+
         if (resource && resource in RESOURCE_PATHS) {
           return json(await getList(resource as Resource));
         }
 
         return json({ error: "Unknown Jikan resource." }, { status: 400 });
-
       },
     },
   },
